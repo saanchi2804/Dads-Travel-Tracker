@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Family Travels ✈️ | Vivek · Saby · Saanchi · Saarthak</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #f0c060;
+      --deep: #0d1117;
+      --card-bg: #161b27;
+      --accent: #e8734a;
+      --teal: #4ecdc4;
+      --text: #e2e8f0;
+      --muted: #8892a4;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--deep);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ─── STARS ─── */
+    #stars-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      z-index: 1;
+    }
+
+    .hero-plane {
+      font-size: 3rem;
+      animation: fly 8s linear infinite;
+      display: block;
+      margin-bottom: 1.5rem;
+    }
+
+    @keyframes fly {
+      0%   { transform: translateX(-60px) rotate(-5deg); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { transform: translateX(60px) rotate(5deg); opacity: 0; }
+    }
+
+    .hero-eyebrow {
+      font-size: 0.85rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 6vw, 5.5rem);
+      line-height: 1.1;
+      background: linear-gradient(135deg, #f0c060, #e8734a, #4ecdc4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero-sub {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+
+    .family-badges {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 3rem;
+    }
+
+    .badge {
+      background: rgba(240,192,96,0.12);
+      border: 1px solid rgba(240,192,96,0.3);
+      color: var(--gold);
+      padding: 0.4rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+    }
+
+    .scroll-cue {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    .scroll-cue svg { width: 20px; height: 20px; }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+
+    /* ─── STATS BAR ─── */
+    .stats {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0;
+      background: linear-gradient(90deg, #1a2340, #1e2a3a, #1a2340);
+      border-top: 1px solid rgba(240,192,96,0.2);
+      border-bottom: 1px solid rgba(240,192,96,0.2);
+      padding: 2.5rem 1rem;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 3rem;
+      border-right: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .stat-item:last-child { border-right: none; }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.4rem;
+    }
+
+    /* ─── MAP SECTION ─── */
+    .section {
+      position: relative;
+      z-index: 1;
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 5rem 1.5rem;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .section-tag {
+      font-size: 0.78rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      color: var(--text);
+    }
+
+    .section-title em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    #map {
+      width: 100%;
+      height: 580px;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      border: 1px solid rgba(240,192,96,0.2);
+      box-shadow: 0 0 60px rgba(240,192,96,0.08);
+    }
+
+    /* ─── LEAFLET OVERRIDES ─── */
+    .leaflet-container { background: #0d1a2d; }
+
+    .custom-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 0.7rem;
+      font-family: 'Inter', sans-serif;
+      border: 2px solid rgba(255,255,255,0.6);
+      cursor: pointer;
+      transition: transform 0.2s;
+      box-shadow: 0 0 12px rgba(0,0,0,0.5);
+    }
+
+    .custom-pin:hover { transform: scale(1.3); }
+
+    .pin-home {
+      background: radial-gradient(circle, #f0c060, #e8734a);
+      color: #1a1a1a;
+    }
+
+    .pin-many {
+      background: radial-gradient(circle, #4ecdc4, #2a9d8f);
+      color: #fff;
+    }
+
+    .pin-few {
+      background: radial-gradient(circle, #e8734a, #c0522a);
+      color: #fff;
+    }
+
+    .pin-once {
+      background: radial-gradient(circle, #667eea, #4a5fd4);
+      color: #fff;
+    }
+
+    .pin-intl {
+      background: radial-gradient(circle, #ff6b9d, #c0396b);
+      color: #fff;
+    }
+
+    .leaflet-popup-content-wrapper {
+      background: #1a2340;
+      border: 1px solid rgba(240,192,96,0.3);
+      border-radius: 12px;
+      color: var(--text);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    }
+
+    .leaflet-popup-tip { background: #1a2340; }
+
+    .leaflet-popup-content {
+      margin: 0;
+      padding: 0;
+    }
+
+    .popup-inner {
+      padding: 1rem 1.2rem;
+      min-width: 160px;
+    }
+
+    .popup-inner h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--gold);
+      margin-bottom: 0.3rem;
+    }
+
+    .popup-inner .pop-visits {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .popup-inner .pop-visits strong {
+      color: var(--teal);
+    }
+
+    .popup-inner .pop-badge {
+      margin-top: 0.5rem;
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(240,192,96,0.15);
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ─── LEGEND ─── */
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 1.5rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+    }
+
+    /* ─── DESTINATION CARDS ─── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.4rem;
+    }
+
+    .dest-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dest-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+      border-color: rgba(240,192,96,0.3);
+    }
+
+    /* Photo on top of card */
+    .card-photo {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+      background: #0d1a2d;
+    }
+
+    .card-photo-wrap {
+      position: relative;
+      height: 170px;
+      overflow: hidden;
+      background: #0d1a2d;
+    }
+
+    /* colour bar under photo */
+    .card-photo-wrap::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .dest-card.home  .card-photo-wrap::after { background: linear-gradient(90deg, #f0c060, #e8734a); }
+    .dest-card.many  .card-photo-wrap::after { background: linear-gradient(90deg, #4ecdc4, #2a9d8f); }
+    .dest-card.few   .card-photo-wrap::after { background: linear-gradient(90deg, #e8734a, #c0522a); }
+    .dest-card.once  .card-photo-wrap::after { background: linear-gradient(90deg, #667eea, #4a5fd4); }
+    .dest-card.intl  .card-photo-wrap::after { background: linear-gradient(90deg, #ff6b9d, #c0396b); }
+
+    /* gradient fade at bottom of photo */
+    .card-photo-fade {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 60px;
+      background: linear-gradient(to bottom, transparent, rgba(22,27,39,0.85));
+    }
+
+    .card-body {
+      padding: 1rem 1.1rem 1.1rem;
+    }
+
+    .card-number {
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin-bottom: 0.35rem;
+    }
+
+    .card-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+      line-height: 1.2;
+    }
+
+    .card-visits {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .visits-dots {
+      display: flex;
+      gap: 3px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      opacity: 0.4;
+    }
+
+    .dot.active { opacity: 1; }
+
+    .card-visit-text {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .intl-star {
+      position: absolute;
+      top: 0.6rem;
+      right: 0.7rem;
+      font-size: 0.85rem;
+      z-index: 2;
+      background: rgba(0,0,0,0.45);
+      border-radius: 999px;
+      padding: 0.15rem 0.35rem;
+    }
+
+    /* ─── PRETTY HOVER OVERLAY ─── */
+    .card-hover {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, rgba(13,17,23,0.96), rgba(26,35,64,0.97));
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.2rem 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      z-index: 3;
+      text-align: center;
+    }
+
+    .dest-card:hover .card-hover { opacity: 1; }
+
+    .hover-eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .hover-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      color: var(--gold);
+      margin-bottom: 0.9rem;
+      line-height: 1.2;
+    }
+
+    .hover-title::after {
+      content: '';
+      display: block;
+      width: 36px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 0.6rem auto 0;
+    }
+
+    .hover-cities {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      justify-content: center;
+    }
+
+    .hover-chip {
+      font-size: 0.72rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(240,192,96,0.10);
+      border: 1px solid rgba(240,192,96,0.35);
+      color: var(--text);
+      letter-spacing: 0.03em;
+      transition: transform 0.25s, background 0.25s;
+    }
+
+    .dest-card:hover .hover-chip {
+      animation: chip-in 0.4s ease both;
+    }
+
+    @keyframes chip-in {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── FILTERS ─── */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 2rem;
+      justify-content: center;
+    }
+
+    .filter-btn {
+      padding: 0.45rem 1.2rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+      background: rgba(240,192,96,0.15);
+      border-color: rgba(240,192,96,0.5);
+      color: var(--gold);
+    }
+
+    .sub-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      justify-content: center;
+      margin: -0.5rem 0 1.8rem;
+      padding: 0.75rem 1rem;
+      background: rgba(240,192,96,0.04);
+      border: 1px dashed rgba(240,192,96,0.2);
+      border-radius: 999px;
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .sub-filter-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-right: 0.3rem;
+    }
+
+    .sub-filter-btn {
+      padding: 0.3rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .sub-filter-btn:hover, .sub-filter-btn.active {
+      background: rgba(78,205,196,0.15);
+      border-color: rgba(78,205,196,0.5);
+      color: var(--teal);
+    }
+
+    /* ─── TIMELINE ─── */
+    .timeline-wrap {
+      position: relative;
+      padding-left: 2rem;
+    }
+
+    .timeline-wrap::before {
+      content: '';
+      position: absolute;
+      left: 0.45rem;
+      top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--gold), var(--accent), var(--teal));
+      border-radius: 2px;
+    }
+
+    .tl-item {
+      position: relative;
+      margin-bottom: 1.2rem;
+      padding: 1rem 1.2rem;
+      background: var(--card-bg);
+      border-radius: 0.75rem;
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: border-color 0.2s;
+    }
+
+    .tl-item:hover { border-color: rgba(240,192,96,0.25); }
+
+    .tl-dot {
+      position: absolute;
+      left: -2.3rem;
+      top: 1.1rem;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid var(--deep);
+    }
+
+    .tl-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .tl-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 3rem 1rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 2;
+    }
+
+    footer .heart { color: #e8734a; }
+    footer .family-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--gold);
+      margin-top: 0.5rem;
+    }
+
+    /* ─── FAMILY SECTION ─── */
+    .family-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      margin-top: 1rem;
+    }
+
+    .family-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .family-photo-ring {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      padding: 4px;
+      background: rgba(240,192,96,0.35);
+      margin-bottom: 1rem;
+      flex-shrink: 0;
+    }
+
+    .family-photo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--deep);
+    }
+
+    .family-photo-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      filter: saturate(1.15) contrast(1.05);
+      display: block;
+    }
+
+    .family-member-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      color: var(--gold);
+      margin-bottom: 0.25rem;
+    }
+
+    .family-member-role {
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 0.5rem;
+    }
+
+    .family-member-fact {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 600px) {
+      .stat-item { padding: 0 1.5rem; border-right: none; }
+      .stats { gap: 1.5rem; }
+      #map { height: 380px; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <span class="hero-plane">✈️</span>
+  <p class="hero-eyebrow">25 Years of Adventures</p>
+  <h1 class="hero-title">VS<sup>3</sup> · Our Family<br/>Travels</h1>
+  <div class="family-badges">
+    <span class="badge">🧡 Vivek</span>
+    <span class="badge">💛 Saby</span>
+    <span class="badge">💚 Saanchi</span>
+    <span class="badge">💙 Saarthak</span>
+  </div>
+  <div class="scroll-cue" onclick="document.querySelector('.stats').scrollIntoView({behavior:'smooth'})">
+    <span>Explore</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 5v14M5 12l7 7 7-7"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ═══ STATS ═══ -->
+<div class="stats">
+  <div class="stat-item">
+    <span class="stat-num" data-target="71">0</span>
+    <span class="stat-label">Destinations</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" data-target="10">0</span>
+    <span class="stat-label">Countries</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" data-target="25">0</span>
+    <span class="stat-label">Years Together</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" data-target="100">0</span>
+    <span class="stat-label">+ Trips Taken</span>
+  </div>
+</div>
+
+<!-- ═══ FAMILY ═══ -->
+<div class="section" style="padding-bottom:2rem">
+  <div class="section-header">
+    <p class="section-tag">👨‍👩‍👧‍👦 The Crew</p>
+    <h2 class="section-title">The <em>Explorers</em></h2>
+  </div>
+  <div class="family-grid">
+
+    <div class="family-card">
+      <div class="family-photo-ring">
+        <div class="family-photo-inner">
+          <img src="vivek.jpg" alt="Vivek" onerror="this.parentElement.style.background='#1a2340'"/>
+        </div>
+      </div>
+      <div class="family-member-name">Vivek</div>
+      <div class="family-member-role">The Financier</div>
+      <div class="family-member-fact">Once led every plan; now the one who funds the dreams and pushes us all to keep travelling — every journey begins with his "let's go."</div>
+    </div>
+
+    <div class="family-card">
+      <div class="family-photo-ring">
+        <div class="family-photo-inner">
+          <img src="saby.jpg" alt="Saby" onerror="this.parentElement.style.background='#1a2340'"/>
+        </div>
+      </div>
+      <div class="family-member-name">Saby</div>
+      <div class="family-member-role">Heart of the Journey</div>
+      <div class="family-member-fact">Shops for everyone, packs for us all, and loves discovering each trip only once we've landed.</div>
+    </div>
+
+    <div class="family-card">
+      <div class="family-photo-ring">
+        <div class="family-photo-inner">
+          <img src="saanchi.jpg" alt="Saanchi" onerror="this.parentElement.style.background='#1a2340'"/>
+        </div>
+      </div>
+      <div class="family-member-name">Saanchi</div>
+      <div class="family-member-role">The Chief Architect</div>
+      <div class="family-member-fact">Builds every trip from scratch — picks the stays, plans each day, finds the best photo spots, and sets the vibe from start to finish.</div>
+    </div>
+
+    <div class="family-card">
+      <div class="family-photo-ring">
+        <div class="family-photo-inner">
+          <img src="saarthak.jpg" alt="Saarthak" onerror="this.parentElement.style.background='#1a2340'"/>
+        </div>
+      </div>
+      <div class="family-member-name">Saarthak</div>
+      <div class="family-member-role">The On-Ground Captain</div>
+      <div class="family-member-fact">Handles every twist with ease, takes control once we arrive, and has a knack for figuring it all out on the fly.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ MAP ═══ -->
+<div class="section">
+  <div class="section-header">
+    <p class="section-tag">📍 Interactive Map</p>
+    <h2 class="section-title">Every Place We've <em>Explored</em></h2>
+  </div>
+  <div id="map"></div>
+  <div class="map-legend">
+    <div class="legend-item">
+      <div class="legend-dot" style="background:linear-gradient(135deg,#f0c060,#e8734a)"></div>
+      <span>Home — Kolkata</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:linear-gradient(135deg,#4ecdc4,#2a9d8f)"></div>
+      <span>6+ visits</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:linear-gradient(135deg,#e8734a,#c0522a)"></div>
+      <span>3–5 visits</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:linear-gradient(135deg,#667eea,#4a5fd4)"></div>
+      <span>1–2 visits</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:linear-gradient(135deg,#ff6b9d,#c0396b)"></div>
+      <span>International ✈️</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DESTINATIONS ═══ -->
+<div class="section" style="padding-top:0">
+  <div class="section-header">
+    <p class="section-tag">🗺️ All Destinations</p>
+    <h2 class="section-title">The Complete <em>Atlas</em></h2>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="india">India 🇮🇳</button>
+    <button class="filter-btn" data-filter="international">Countries ✈️</button>
+    <button class="filter-btn" data-filter="treks">Treks 🥾</button>
+    <button class="filter-btn" data-filter="many">Favourites (5+ visits)</button>
+  </div>
+
+  <div class="sub-filter-bar" id="sub-filter-bar">
+    <span class="sub-filter-label">Within India:</span>
+    <button class="sub-filter-btn active" data-subfilter="india-all">All</button>
+    <button class="sub-filter-btn" data-subfilter="cities">Cities 🏙️</button>
+    <button class="sub-filter-btn" data-subfilter="states">States 🗺️</button>
+  </div>
+
+  <div class="cards-grid" id="cards-grid"></div>
+</div>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div>Made with <span class="heart">♥</span> for a family that believes the world is best seen together.</div>
+  <div class="family-name">Vivek · Saby · Saanchi · Saarthak</div>
+  <div style="margin-top:0.5rem; font-size:0.75rem">25 years · 71 destinations · countless memories</div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ═══ DATA ═══
+// img: Wikipedia Special:Redirect endpoint — real landmark photos, no hotlink issues
+const W = f => `https://en.wikipedia.org/w/index.php?title=Special:Redirect/file/${f}&width=480`;
+const U = id => `https://images.unsplash.com/photo-${id}?w=480&h=240&fit=crop&auto=format`;
+
+const places = [
+  { id:1,  name:"Kolkata",           lat:22.5726,  lng:88.3639,   visits:54,  note:"Home — 54 years of roots",           intl:false, type:"home", img:W("Howrah_bridge_at_night.jpg") },
+  { id:2,  name:"Rajasthan",         lat:26.9124,  lng:75.7873,   visits:10,  note:"Different circuits across the state", intl:false, type:"many", img:W("A_sunset_on_the_dunes_of_the_Great_Indian_Thar_Desert_Rajasthan_India.jpg"), cities:["Jaipur","Udaipur","Kota","Khatu","Ajmer"] },
+  { id:3,  name:"Puri",              lat:19.8135,  lng:85.8312,   visits:6,   note:"Lord Jagannath & the sea",           intl:false, type:"many", img:W("Shri_Jagannath_temple.jpg") },
+  { id:4,  name:"Jammu & Kashmir",   lat:33.0278,  lng:74.9521,   visits:5,   note:"Vaishno Devi — sacred pilgrimage",   intl:false, type:"many", img:W("Mata_vaishno_devi_pindi_photo.jpg") },
+  { id:5,  name:"Darjeeling",        lat:27.0360,  lng:88.2627,   visits:5,   note:"Tea gardens & mountain views",       intl:false, type:"many", img:W("Kanchenjunga_from_Tiger_Hills.JPG") },
+  { id:6,  name:"Delhi",             lat:28.6139,  lng:77.2090,   visits:5,   note:"India's historic capital",           intl:false, type:"many", img:W("India_Gate_%28All_India_War_Memorial%29.jpg") },
+  { id:7,  name:"Punjab",            lat:31.6340,  lng:74.8723,   visits:5,   note:"The Golden Temple & more",           intl:false, type:"many", img:W("The_Golden_Temple_of_Amrithsar_7.jpg") },
+  { id:8,  name:"Assam",             lat:26.1445,  lng:91.7362,   visits:3,   note:"Kaziranga rhinos & Brahmaputra",     intl:false, type:"few",  img:W("Beauty_of_Kaziranga_National_Park.jpg") },
+  { id:9,  name:"Thailand",          lat:13.7563,  lng:100.5018,  visits:2,   note:"Bangkok & beyond",                   intl:true,  type:"intl", img:U("1528181304800-259b08848526"), cities:["Bangkok","Pattaya","Phuket","Krabi"] },
+  { id:10, name:"Gangtok",           lat:27.3389,  lng:88.6065,   visits:2,   note:"Sikkim's mountain capital",          intl:false, type:"few",  img:W("Vikramjit-Kakati-Rumtek.jpg") },
+  { id:11, name:"Mumbai",            lat:19.0760,  lng:72.8777,   visits:2,   note:"City of dreams & the sea",           intl:false, type:"few",  img:W("Mumbai_03-2016_30_Gateway_of_India.jpg") },
+  { id:12, name:"Chennai",           lat:13.0827,  lng:80.2707,   visits:2,   note:"Marina beach & Dravidian temples",   intl:false, type:"few",  img:W("Chennai_-_bird%27s-eye_view.jpg") },
+  { id:13, name:"Bangalore",         lat:12.9716,  lng:77.5946,   visits:2,   note:"Garden city of India",               intl:false, type:"few",  img:W("VidhanaSoudha.JPG") },
+  { id:14, name:"Shimla",            lat:31.1048,  lng:77.1734,   visits:2,   note:"Queen of hill stations",             intl:false, type:"few",  img:W("Landscape_of_Shimla_%2C_Himachal_Pradesh.jpg") },
+  { id:15, name:"Manali",            lat:32.2396,  lng:77.1887,   visits:2,   note:"Snow-capped valleys & rivers",       intl:false, type:"few",  img:W("Solang_Valley_%2CManali%2C_Himachal_Pardes%2C_India.JPG") },
+  { id:16, name:"Orissa",            lat:20.2961,  lng:85.8245,   visits:1,   note:"Konark & ancient temples",           intl:false, type:"once", img:W("Konarka_Temple.jpg") },
+  { id:17, name:"Hyderabad",         lat:17.3850,  lng:78.4867,   visits:1,   note:"Biryani, bazaars & Charminar",       intl:false, type:"once", img:W("Charminar_Hyderabad_1.jpg") },
+  { id:18, name:"Srinagar",lat:34.0837,  lng:74.7973,   visits:1,   note:"Paradise on earth",                  intl:false, type:"once", img:W("Dal_Lake_Hazratbal_Srinagar.jpg") },
+  { id:19, name:"Goa",               lat:15.2993,  lng:74.1240,   visits:1,   note:"Sun, sea & golden beaches",          intl:false, type:"once", img:W("GOA_Colva_Beach_-_panoramio.jpg") },
+  { id:20, name:"Kerala",            lat:9.9312,   lng:76.2673,   visits:1,   note:"God's own country — backwaters & hills", intl:false, type:"once", img:W("Kumarkom.jpg"), cities:["Munnar","Thekkady","Kumarakom","Kovalam"] },
+  { id:21, name:"Uttarakhand",       lat:30.7433,  lng:79.4938,   visits:1,   note:"Chaar Dhaam Yatra — 10-day pilgrimage", intl:false, type:"once", img:W("Kedarnath_Temple_in_Rainy_season.jpg"), cities:["Haridwar","Gangotri","Yamunotri","Kedarnath","Badrinath"] },
+  { id:22, name:"Malaysia",          lat:3.1390,   lng:101.6869,  visits:1,   note:"Kuala Lumpur & Petronas towers",     intl:true,  type:"intl", img:W("The_Petronas_Twin_Towers_in_Kuala_Lumpur_%28Malaysia%29.JPG") },
+  { id:23, name:"Singapore",         lat:1.3521,   lng:103.8198,  visits:1,   note:"The Lion City",                      intl:true,  type:"intl", img:W("Marina_Bay_Sands_%28I%29.jpg") },
+  { id:24, name:"Indonesia",         lat:-8.3405,  lng:115.0920,  visits:1,   note:"Island of the Gods — Bali",          intl:true,  type:"intl", img:W("TanahLot_2014.JPG"), cities:["Bali"] },
+  { id:25, name:"Gujarat",           lat:23.0225,  lng:72.5714,   visits:1,   note:"Full circuit of the state",          intl:false, type:"once", img:W("Rann_of_Kutch_-_White_Desert_2.jpg") },
+  { id:26, name:"Nepal",             lat:27.7172,  lng:85.3240,   visits:1,   note:"Himalayan kingdom & temples",        intl:true,  type:"intl", img:W("Pashupatinath_Temple-2020.jpg") },
+  { id:27, name:"Andaman & Nicobar", lat:11.6234,  lng:92.7265,   visits:1,   note:"Turquoise island paradise",          intl:false, type:"once", img:W("Radha_Nagar_beach%2C_Havelock_Island%2C_Andamn%2C_India-_Sun_set_view.jpg"), cities:["Port Blair","Havelock Island"] },
+  { id:28, name:"Shillong",          lat:25.5788,  lng:91.8933,   visits:1,   note:"Scotland of the East",               intl:false, type:"once", img:W("Elephant_Falls_II%2C_Shillong.jpg") },
+  { id:29, name:"Bangladesh",        lat:23.8103,  lng:90.4125,   visits:1,   note:"Across the border",                  intl:true,  type:"intl", img:W("%E0%A6%B2%E0%A6%BE%E0%A6%B2_%E0%A6%95%E0%A7%87%E0%A6%B2%E0%A7%8D%E0%A6%B2%E0%A6%BE%E0%A6%B0_%E0%A6%AE%E0%A6%BE%E0%A6%AF%E0%A6%BC%E0%A6%BE.jpg") },
+  { id:30, name:"West Bengal",       lat:22.9868,  lng:87.8550,   visits:1,   note:"Sundarbans — home of the Royal Bengal Tiger", intl:false, type:"once", img:W("Sundarban_Tiger.jpg"), cities:["Sundarban Forest"] },
+  { id:31, name:"Ooty",              lat:11.4102,  lng:76.6950,   visits:1,   note:"Queen of the Nilgiris",              intl:false, type:"once", img:W("Ooty_lake.jpg") },
+  { id:32, name:"Haridwar",          lat:29.9457,  lng:78.1642,   visits:1,   note:"Gateway to the Gods on the Ganga",   intl:false, type:"once", img:W("Har_ki_Pauri_-_Haridwar.JPG") },
+  { id:33, name:"Bhutan",            lat:27.4728,  lng:89.6390,   visits:1,   note:"Happiest kingdom on earth",          intl:true,  type:"intl", img:W("Paro_Taktsang%2C_Bhutan_%28edited%29.jpg") },
+  { id:34, name:"Ladakh",            lat:34.1526,  lng:77.5771,   visits:1,   note:"Roof of the world",                  intl:false, type:"once", img:W("Leh_City_seen_from_Shanti_Stupa.JPG") },
+  { id:35, name:"Japan",             lat:35.6762,  lng:139.6503,  visits:1,   note:"Land of the rising sun",             intl:true,  type:"intl", img:W("Torii_path_with_lantern_at_Fushimi_Inari_Taisha_Shrine%2C_Kyoto%2C_Japan.jpg"), cities:["Tokyo","Osaka","Kyoto","Nara","Suzuka"] },
+  { id:36, name:"Maldives",          lat:3.2028,   lng:73.2207,   visits:1,   note:"Ocean paradise",                     intl:true,  type:"intl", img:U("1514282401047-d79a71a590e8") },
+  { id:37, name:"Himachal Pradesh",  lat:31.1048,  lng:77.1734,   visits:2,   note:"Mountains, valleys & pine forests",  intl:false, type:"few",  img:W("Solang_Valley_%2CManali%2C_Himachal_Pardes%2C_India.JPG"), cities:["Manali"] },
+  { id:38, name:"Jaipur",            lat:26.9124,  lng:75.7873,   visits:1,   note:"The Pink City of Rajasthan",         intl:false, type:"once", img:W("Hawa_Mahal_2011.jpg") },
+  { id:39, name:"Amritsar",          lat:31.6340,  lng:74.8723,   visits:1,   note:"Home of the Golden Temple",          intl:false, type:"once", img:W("The_Golden_Temple_of_Amrithsar_7.jpg") },
+  { id:40, name:"Chandigarh",        lat:30.7333,  lng:76.7794,   visits:1,   note:"The City Beautiful",                 intl:false, type:"once", img:W("Open_Hand_monument%2C_Chandigarh.jpg") },
+  { id:41, name:"Vaishno Devi",      lat:33.0307,  lng:74.9485,   visits:1,   note:"Sacred pilgrimage in the hills",     intl:false, type:"once", img:W("Mata_vaishno_devi_pindi_photo.jpg") },
+  { id:42, name:"Sikkim",            lat:27.5330,  lng:88.5122,   visits:1,   note:"Land of monasteries & Kanchenjunga", intl:false, type:"once", img:W("Khangchendzonga.jpg") },
+  { id:43, name:"Panjim",            lat:15.4909,  lng:73.8278,   visits:1,   note:"Goa's charming capital",             intl:false, type:"once", img:W("Panaji_riverside.jpg") },
+  { id:44, name:"Munnar",            lat:10.0889,  lng:77.0595,   visits:1,   note:"Rolling tea gardens of Kerala",      intl:false, type:"once", img:W("Tea_garden_munnar.jpg") },
+  { id:45, name:"Thekkady",          lat:9.6000,   lng:77.1667,   visits:1,   note:"Periyar wildlife & spice country",   intl:false, type:"once", img:W("Periyar_National_Park_and_Wildlife_Sanctuary_Mountains.jpg") },
+  { id:46, name:"Kovalam",           lat:8.4004,   lng:76.9787,   visits:1,   note:"Crescent beach on the Arabian Sea",  intl:false, type:"once", img:W("Kovalam_Lighthouse.jpg") },
+  { id:47, name:"Kumarakom",         lat:9.6173,   lng:76.4282,   visits:1,   note:"Backwaters & houseboats",            intl:false, type:"once", img:W("House_Boat_DSW.jpg") },
+  { id:48, name:"Gangotri",          lat:30.9939,  lng:78.9437,   visits:1,   note:"Origin of the holy Ganga",           intl:false, type:"once", img:W("Gangotri_Temple.jpg") },
+  { id:49, name:"Yamunotri",         lat:31.0167,  lng:78.4500,   visits:1,   note:"Source of the Yamuna river",         intl:false, type:"once", img:W("Yamunotri_temple_and_ashram.jpg") },
+  { id:50, name:"Kedarnath",         lat:30.7346,  lng:79.0669,   visits:1,   note:"Himalayan abode of Lord Shiva",       intl:false, type:"once", img:W("Kedarnath_Temple_in_Rainy_season.jpg") },
+  { id:51, name:"Badrinath",         lat:30.7433,  lng:79.4938,   visits:1,   note:"Sacred seat of Lord Vishnu",          intl:false, type:"once", img:W("Badrinath_Temple.jpg") },
+  { id:52, name:"Agra",              lat:27.1767,  lng:78.0081,   visits:1,   note:"The Taj Mahal & Mughal grandeur",     intl:false, type:"once", img:W("Taj_Mahal_in_March_2004.jpg") },
+  { id:53, name:"Ahmedabad",         lat:23.0225,  lng:72.5714,   visits:1,   note:"Gujarat's bustling heritage city",    intl:false, type:"once", img:W("Sabarmati_riverside.jpg") },
+  { id:54, name:"Porbandar",         lat:21.6417,  lng:69.6293,   visits:1,   note:"Birthplace of Mahatma Gandhi",         intl:false, type:"once", img:W("Kirti_Mandir_Porbandar.jpg") },
+  { id:55, name:"Rann of Kutch",     lat:23.7337,  lng:69.8597,   visits:1,   note:"The Great White Desert",              intl:false, type:"once", img:W("Rann_of_Kutch_-_White_Desert_2.jpg") },
+  { id:56, name:"Port Blair",        lat:11.6234,  lng:92.7265,   visits:1,   note:"Capital of the Andaman Islands",      intl:false, type:"once", img:W("Cellular_Jail_-_Port_Blair.jpg") },
+  { id:57, name:"Havelock Island",   lat:12.0167,  lng:92.9700,   visits:1,   note:"Radhanagar's turquoise shores",        intl:false, type:"once", img:W("Radha_Nagar_beach%2C_Havelock_Island%2C_Andamn%2C_India-_Sun_set_view.jpg") },
+  { id:58, name:"Leh",               lat:34.1526,  lng:77.5771,   visits:1,   note:"High-altitude capital of Ladakh",     intl:false, type:"once", img:W("Indus_Valley_near_Leh.jpg") },
+  { id:59, name:"Uttar Pradesh",     lat:26.8467,  lng:80.9462,   visits:1,   note:"Land of the Taj & the Ganga",         intl:false, type:"once", img:W("Taj_Mahal_in_March_2004.jpg"), cities:["Agra"] },
+  { id:60, name:"Maharashtra",       lat:19.7515,  lng:75.7139,   visits:2,   note:"From Mumbai's coast to Sahyadri hills", intl:false, type:"few",  img:W("Mumbai_03-2016_30_Gateway_of_India.jpg"), cities:["Mumbai"] },
+  { id:61, name:"Telangana",         lat:17.3850,  lng:78.4867,   visits:1,   note:"Charminar, biryani & bazaars",        intl:false, type:"once", img:W("Charminar_Hyderabad_1.jpg"), cities:["Hyderabad"] },
+  { id:62, name:"Karnataka",         lat:12.9716,  lng:77.5946,   visits:2,   note:"Garden city & southern heritage",     intl:false, type:"few",  img:W("Mysore_Palace_-_Night_View.JPG"), cities:["Bangalore"] },
+  { id:63, name:"Khatu",             lat:27.4990,  lng:75.0260,   visits:1,   note:"Khatu Shyam Ji — beloved darshan",    intl:false, type:"once", img:W("Khatu_Shyam_Ji_-_panoramio.jpg") },
+  { id:64, name:"Ajmer",             lat:26.4499,  lng:74.6399,   visits:1,   note:"Dargah of Khwaja Moinuddin Chishti",  intl:false, type:"once", img:W("Ajmer_Sharif_Dargah.jpg") },
+  { id:65, name:"Sandakphu Trek",         lat:27.1080,  lng:88.0030,   visits:1,   note:"Singalila Ridge — highest point of West Bengal, view of Everest, Kanchenjunga, Lhotse & Makalu", intl:false, type:"once", trek:true, img:W("Sandakphu_View_of_kanchanjanga.jpg") },
+  { id:66, name:"Annapurna Base Camp Trek", lat:28.5306, lng:83.8783, visits:1, note:"The ABC / Annapurna Sanctuary Trek — 4,130 m amphitheatre of peaks", intl:true, type:"intl", trek:true, img:W("Annapurna_Base_Camp.jpg") },
+  { id:67, name:"Nainital",          lat:29.3919,  lng:79.4542,   visits:1,   note:"Emerald lake in the Kumaon hills",    intl:false, type:"once", img:W("Nainital_lake_in_the_morning.jpg") },
+  { id:68, name:"Russia",            lat:55.7558,  lng:37.6173,   visits:1,   note:"Red Square, palaces & ballet",        intl:true,  type:"intl", img:W("Moscow_July_2011-7a.jpg"), cities:["Moscow","St Petersburg"] },
+  { id:69, name:"USA",               lat:40.7128,  lng:-74.0060,  visits:1,   note:"Coast to coast across the States",    intl:true,  type:"intl", img:W("Lower_Manhattan_skyline_-_June_2017.jpg"), cities:["New York","New Haven","Boston","Las Vegas","Miami","Orlando"] },
+  { id:70, name:"Kota",              lat:25.2138,  lng:75.8648,   visits:1,   note:"Chambal riverside & Garadia gorge",   intl:false, type:"once", img:W("Garadia_Mahadev_Temple%2C_Kota.jpg") },
+  { id:71, name:"Udaipur",           lat:24.5854,  lng:73.7125,   visits:1,   note:"City of lakes & palaces",             intl:false, type:"once", img:W("Udaipur-Stadtpalast-42-vom_Picholasee-2018-gje.jpg") },
+];
+
+// ═══ STARS ═══
+const canvas = document.getElementById('stars-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function initStars() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  stars = Array.from({length: 200}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.5 + 0.3,
+    a: Math.random(),
+    speed: Math.random() * 0.005 + 0.002,
+  }));
+}
+
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    s.a += s.speed;
+    const alpha = (Math.sin(s.a) + 1) / 2 * 0.8 + 0.1;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+
+initStars();
+drawStars();
+window.addEventListener('resize', initStars);
+
+// ═══ STAT COUNTERS ═══
+const statEls = document.querySelectorAll('.stat-num[data-target]');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    const target = +el.dataset.target;
+    let cur = 0;
+    const step = target / 60;
+    const tick = () => {
+      cur = Math.min(cur + step, target);
+      el.textContent = Math.floor(cur);
+      if (cur < target) requestAnimationFrame(tick);
+    };
+    tick();
+    obs.unobserve(el);
+  });
+}, { threshold: 0.5 });
+statEls.forEach(el => obs.observe(el));
+
+// ═══ MAP ═══
+const map = L.map('map', {
+  center: [22, 82],
+  zoom: 4,
+  minZoom: 2,
+  zoomControl: true,
+});
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  attribution: '© OpenStreetMap © CARTO',
+  subdomains: 'abcd',
+  maxZoom: 19,
+}).addTo(map);
+
+function pinSize(visits) {
+  if (visits >= 10) return 38;
+  if (visits >= 5)  return 32;
+  if (visits >= 3)  return 27;
+  return 22;
+}
+
+function pinClass(p) {
+  if (p.type === 'home') return 'pin-home';
+  if (p.intl) return 'pin-intl';
+  if (p.visits >= 6) return 'pin-many';
+  if (p.visits >= 3) return 'pin-few';
+  return 'pin-once';
+}
+
+places.forEach(p => {
+  const size = pinSize(p.visits);
+  const cls  = pinClass(p);
+  const icon = L.divIcon({
+    className: '',
+    html: `<div class="custom-pin ${cls}" style="width:${size}px;height:${size}px;font-size:${size*0.32}px">${p.type === 'home' ? '🏠' : p.visits}</div>`,
+    iconSize: [size, size],
+    iconAnchor: [size/2, size/2],
+    popupAnchor: [0, -size/2 - 4],
+  });
+
+  const marker = L.marker([p.lat, p.lng], { icon }).addTo(map);
+  marker.bindPopup(`
+    <div class="popup-inner">
+      <h3>${p.name}</h3>
+      <div class="pop-visits"><strong>${p.type === 'home' ? '🏠 Home base' : p.visits + (p.visits === 1 ? ' visit' : ' visits')}</strong></div>
+      <div class="pop-visits" style="margin-top:0.25rem;font-style:italic">${p.note}</div>
+      ${p.intl ? '<span class="pop-badge">✈️ International</span>' : ''}
+    </div>
+  `, { maxWidth: 220 });
+});
+
+// ═══ CITY / STATE / COUNTRY CLASSIFICATION ═══
+const STATES = new Set([
+  "Rajasthan","Jammu & Kashmir","Punjab","Assam","Orissa","Kerala","Uttarakhand",
+  "Gujarat","Andaman & Nicobar","West Bengal","Ladakh","Himachal Pradesh","Goa",
+  "Uttar Pradesh","Maharashtra","Telangana","Karnataka"
+]);
+function kindOf(p) {
+  if (p.trek) return 'trek';
+  if (p.intl) return 'country';
+  if (STATES.has(p.name)) return 'state';
+  return 'city';
+}
+
+// Map each city to its parent state so we can roll up visit counts
+const CITY_TO_STATE = {
+  "Jaipur":"Rajasthan", "Khatu":"Rajasthan", "Ajmer":"Rajasthan", "Kota":"Rajasthan", "Udaipur":"Rajasthan",
+  "Vaishno Devi":"Jammu & Kashmir", "Srinagar":"Jammu & Kashmir",
+  "Amritsar":"Punjab",
+  "Puri":"Orissa",
+  "Munnar":"Kerala", "Thekkady":"Kerala", "Kovalam":"Kerala", "Kumarakom":"Kerala",
+  "Haridwar":"Uttarakhand", "Gangotri":"Uttarakhand", "Yamunotri":"Uttarakhand",
+  "Kedarnath":"Uttarakhand", "Badrinath":"Uttarakhand",
+  "Ahmedabad":"Gujarat", "Porbandar":"Gujarat", "Rann of Kutch":"Gujarat",
+  "Port Blair":"Andaman & Nicobar", "Havelock Island":"Andaman & Nicobar",
+  "Kolkata":"West Bengal", "Darjeeling":"West Bengal",
+  "Leh":"Ladakh",
+  "Shimla":"Himachal Pradesh", "Manali":"Himachal Pradesh",
+  "Panjim":"Goa",
+  "Agra":"Uttar Pradesh",
+  "Mumbai":"Maharashtra",
+  "Hyderabad":"Telangana",
+  "Bangalore":"Karnataka",
+  "Nainital":"Uttarakhand",
+  "Gangtok":"Sikkim",
+  "Shillong":"Meghalaya",
+  "Ooty":"Tamil Nadu",
+  "Chennai":"Tamil Nadu",
+  "Delhi":"Delhi",
+};
+
+function stateVisits(stateName) {
+  return places.reduce((sum, p) => {
+    return sum + (CITY_TO_STATE[p.name] === stateName ? p.visits : 0);
+  }, 0);
+}
+
+// ═══ CARDS ═══
+const grid = document.getElementById('cards-grid');
+let activeFilter = 'all';
+let indiaSubFilter = 'india-all';
+
+// Sort: home first; alphabetically for India view, otherwise by visits descending
+function sortPlaces(arr, filter) {
+  const alphabetical = filter === 'india';
+  return [...arr].sort((a, b) => {
+    if (a.type === 'home') return -1;
+    if (b.type === 'home') return 1;
+    if (alphabetical) return a.name.localeCompare(b.name);
+    return b.visits - a.visits;
+  });
+}
+
+function renderCards(filter) {
+  activeFilter = filter;
+  let filtered = places.filter(p => {
+    if (filter === 'india') {
+      const k = kindOf(p);
+      if (k !== 'city' && k !== 'state') return false;
+      if (indiaSubFilter === 'cities') return k === 'city';
+      if (indiaSubFilter === 'states') return k === 'state';
+      return true;
+    }
+    if (filter === 'international') return kindOf(p) === 'country';
+    if (filter === 'treks') return kindOf(p) === 'trek';
+    if (filter === 'many') return p.visits >= 5;
+    return true;
+  });
+  filtered = sortPlaces(filtered, filter);
+
+  grid.innerHTML = '';
+  filtered.forEach((p, i) => {
+    const isState = kindOf(p) === 'state';
+    const displayVisits = isState ? Math.max(p.visits, stateVisits(p.name)) : p.visits;
+    const dots = Math.min(displayVisits, 10);
+    const accentColor = p.type === 'home' ? '#f0c060' : p.intl ? '#ff6b9d' : displayVisits >= 6 ? '#4ecdc4' : displayVisits >= 3 ? '#e8734a' : '#667eea';
+    const dotHtml = Array.from({length: dots}, (_, d) =>
+      `<div class="dot active" style="background:${accentColor}"></div>`
+    ).join('');
+
+    const cardClass = p.type === 'home' ? 'home' : p.intl ? 'intl' : p.visits >= 6 ? 'many' : p.visits >= 3 ? 'few' : 'once';
+    const imgSrc = p.img;
+
+    const card = document.createElement('div');
+    card.className = `dest-card ${cardClass}`;
+    const hoverHtml = p.cities && p.cities.length ? `
+      <div class="card-hover">
+        <div class="hover-eyebrow">Explored</div>
+        <div class="hover-title">${p.name}</div>
+        <div class="hover-cities">
+          ${p.cities.map(c => `<span class="hover-chip">${c}</span>`).join('')}
+        </div>
+      </div>` : '';
+
+    card.innerHTML = `
+      <div class="card-photo-wrap">
+        <img class="card-photo" id="img-${p.id}" src="${imgSrc}" alt="${p.name}"
+             style="opacity:0;transition:opacity 0.5s"
+             onload="this.style.opacity='1'"
+             onerror="this.src='https://picsum.photos/seed/${p.id}/400/200';this.onerror=null"/>
+        <div class="card-photo-fade"></div>
+        ${p.intl ? '<span class="intl-star">✈️</span>' : ''}
+      </div>
+      <div class="card-body">
+        <div class="card-number">#${String(i+1).padStart(2,'0')}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-visits">
+          <div class="visits-dots">${dotHtml}</div>
+        </div>
+        <div class="card-visit-text" style="margin-top:0.4rem;font-size:0.75rem;color:var(--muted)">${p.note}</div>
+      </div>
+      ${hoverHtml}
+    `;
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(16px)';
+    card.style.transition = `opacity 0.4s ${i*0.04}s, transform 0.4s ${i*0.04}s`;
+    grid.appendChild(card);
+
+    // Fly map to location on click
+    card.addEventListener('click', () => {
+      map.flyTo([p.lat, p.lng], p.type === 'home' ? 10 : 6, { duration: 1.5 });
+      document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    requestAnimationFrame(() => {
+      card.style.opacity = '1';
+      card.style.transform = 'translateY(0)';
+    });
+  });
+}
+
+renderCards('india');
+
+// Filters
+const subBar = document.getElementById('sub-filter-bar');
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.filter;
+    subBar.style.display = (f === 'india') ? 'flex' : 'none';
+    if (f !== 'india') indiaSubFilter = 'india-all';
+    renderCards(f);
+  });
+});
+
+document.querySelectorAll('.sub-filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.sub-filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    indiaSubFilter = btn.dataset.subfilter;
+    renderCards('india');
+  });
+});
+</script>
+</body>
+</html>
