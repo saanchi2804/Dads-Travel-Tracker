@@ -4,8 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Our Family Travels ✈️ | Vivek · Saby · Saanchi · Saarthak</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Home-screen icon + app behaviour -->
+  <link rel="icon" type="image/png" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Our Travels" />
+  <meta name="theme-color" content="#0d1117" />
+  <link rel="manifest" href="manifest.json" />
+  <!-- Social share preview -->
+  <meta property="og:title" content="VS³ · Our Family Travels" />
+  <meta property="og:description" content="25 years of journeys across India and the world — Vivek, Saby, Saanchi & Saarthak." />
+  <meta property="og:image" content="icon-512.png" />
+  <meta property="og:type" content="website" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <!-- Atropos: 3D parallax tilt for cards -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/atropos@2.0.2/atropos.min.css" />
+  <!-- Swiper: coverflow carousel -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -203,14 +219,237 @@
       color: var(--gold);
     }
 
-    #map {
+    #globe {
       width: 100%;
-      height: 580px;
+      height: 620px;
       border-radius: 1.5rem;
       overflow: hidden;
       border: 1px solid rgba(240,192,96,0.2);
-      box-shadow: 0 0 60px rgba(240,192,96,0.08);
+      box-shadow: 0 0 80px rgba(240,192,96,0.12);
+      background: radial-gradient(ellipse at center, #0a1428 0%, #050a18 100%);
+      position: relative;
     }
+    #globe canvas { display: block; }
+
+    .globe-wrap { position: relative; }
+    .globe-zoom {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      z-index: 8;
+    }
+    .globe-zoom button {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid rgba(240,192,96,0.4);
+      background: rgba(13,17,23,0.85);
+      backdrop-filter: blur(8px);
+      color: var(--gold);
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+    .globe-zoom button:hover {
+      background: rgba(240,192,96,0.18);
+      box-shadow: 0 0 18px rgba(240,192,96,0.25);
+      transform: scale(1.06);
+    }
+    .globe-zoom button:active { transform: scale(0.96); }
+
+    /* ─── FEATURED COVERFLOW ─── */
+    .featured-section {
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 3rem 0 4rem;
+    }
+    .featured-swiper {
+      width: 100%;
+      padding: 2rem 0 3.5rem !important;
+    }
+    .featured-swiper .swiper-slide {
+      width: 320px;
+      height: 420px;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      position: relative;
+      background: var(--card-bg);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      border: 1px solid rgba(240,192,96,0.15);
+    }
+    .featured-swiper .swiper-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: transform 0.6s;
+    }
+    .featured-swiper .swiper-slide:hover img {
+      transform: scale(1.08);
+    }
+    .featured-swiper .swiper-slide .feat-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 1.5rem 1.4rem;
+      background: linear-gradient(to top, rgba(8,12,20,0.96) 30%, rgba(8,12,20,0.7) 70%, transparent);
+    }
+    .feat-overlay .feat-eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.4rem;
+    }
+    .feat-overlay .feat-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: #fff;
+      line-height: 1.15;
+      margin-bottom: 0.4rem;
+    }
+    .feat-overlay .feat-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+    .swiper-pagination-bullet {
+      background: var(--gold) !important;
+      opacity: 0.4 !important;
+    }
+    .swiper-pagination-bullet-active {
+      opacity: 1 !important;
+    }
+    .swiper-button-next, .swiper-button-prev {
+      color: var(--gold) !important;
+      filter: drop-shadow(0 0 8px rgba(0,0,0,0.6));
+    }
+    .swiper-button-next::after, .swiper-button-prev::after {
+      font-size: 1.5rem !important;
+    }
+
+    /* ─── ATROPOS premium card surface ─── */
+    .dest-card.atropos {
+      background: transparent;
+      border: none;
+      overflow: visible;
+      cursor: pointer;
+      padding: 2px;
+      border-radius: 1.1rem;
+    }
+    /* Animated gradient frame */
+    .dest-card.atropos::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 1.1rem;
+      padding: 1.5px;
+      background: linear-gradient(135deg, rgba(240,192,96,0.5), rgba(78,205,196,0.2), rgba(232,115,74,0.5));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0.35;
+      transition: opacity 0.4s;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .dest-card.atropos:hover::before,
+    .dest-card.atropos.atropos-active::before { opacity: 1; }
+
+    .dest-card.atropos .atropos-inner {
+      background: linear-gradient(180deg, #1a2236 0%, #141a28 100%);
+      border-radius: 1rem;
+      overflow: hidden;
+      transition: box-shadow 0.4s;
+      position: relative;
+    }
+    .dest-card.atropos.atropos-active .atropos-inner {
+      box-shadow: 0 30px 60px rgba(0,0,0,0.7), 0 0 40px rgba(240,192,96,0.18);
+    }
+    /* Photo zoom on hover */
+    .dest-card.atropos .card-photo {
+      transition: transform 0.7s cubic-bezier(0.2,0.8,0.2,1), opacity 0.5s;
+    }
+    .dest-card.atropos:hover .card-photo {
+      transform: scale(1.08);
+    }
+    /* Subtle moving shine across photo on hover */
+    .dest-card.atropos .card-photo-wrap::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.12) 50%, transparent 70%);
+      transform: translateX(-100%);
+      transition: transform 0.9s;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .dest-card.atropos:hover .card-photo-wrap::before {
+      transform: translateX(100%);
+    }
+    /* Visit badge top-right */
+    .visit-badge {
+      position: absolute;
+      top: 0.7rem;
+      right: 0.7rem;
+      z-index: 3;
+      background: rgba(13,17,23,0.85);
+      border: 1px solid rgba(240,192,96,0.4);
+      backdrop-filter: blur(6px);
+      color: var(--gold);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.32rem 0.7rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .visit-badge.home {
+      background: linear-gradient(135deg, rgba(240,192,96,0.95), rgba(232,115,74,0.95));
+      color: #1a1a1a;
+      border-color: transparent;
+    }
+    /* Bigger, brighter title */
+    .dest-card.atropos .card-name {
+      font-size: 1.3rem;
+      color: #fff;
+      letter-spacing: 0.01em;
+      position: relative;
+    }
+    .dest-card.atropos .card-name::after {
+      content: '';
+      display: block;
+      width: 28px;
+      height: 2px;
+      margin-top: 0.45rem;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      border-radius: 2px;
+      transition: width 0.5s;
+    }
+    .dest-card.atropos:hover .card-name::after {
+      width: 90px;
+    }
+    /* Slight glow under photo */
+    .dest-card.atropos .card-photo-wrap::after {
+      height: 4px;
+      box-shadow: 0 0 14px currentColor;
+    }
+    .atropos-shadow {
+      background: radial-gradient(circle at center, rgba(240,192,96,0.45), transparent 70%) !important;
+    }
+
+    /* GSAP reveal helper */
+    .reveal { opacity: 0; transform: translateY(40px); }
 
     /* ─── LEAFLET OVERRIDES ─── */
     .leaflet-container { background: #0d1a2d; }
@@ -330,8 +569,107 @@
     /* ─── DESTINATION CARDS ─── */
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 1.4rem;
+    }
+    .row-section {
+      position: relative;
+    }
+    .row-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 0 0.3rem;
+      margin-bottom: 0.7rem;
+    }
+    .row-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--gold);
+      letter-spacing: 0.01em;
+    }
+    .row-title::after {
+      content: '';
+      display: inline-block;
+      width: 36px;
+      height: 1px;
+      margin-left: 0.7rem;
+      margin-bottom: 0.4em;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      vertical-align: middle;
+    }
+    .row-count {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    .row-scroll {
+      position: relative;
+    }
+    .row-track {
+      display: flex;
+      gap: 1.1rem;
+      overflow-x: auto;
+      overflow-y: visible;
+      scroll-snap-type: x mandatory;
+      padding: 2rem 0.3rem 2.8rem;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .row-track::-webkit-scrollbar { display: none; }
+    .row-track > .dest-card {
+      flex: 0 0 260px;
+      width: 260px;
+      scroll-snap-align: start;
+    }
+    .row-arrow {
+      position: absolute;
+      top: calc(50% - 12px);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(13,17,23,0.92);
+      border: 1px solid rgba(240,192,96,0.35);
+      color: var(--gold);
+      font-size: 1.4rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 6;
+      transform: translateY(-50%);
+      opacity: 0;
+      transition: opacity 0.3s, background 0.25s, transform 0.2s;
+      font-family: 'Inter', sans-serif;
+      line-height: 1;
+      backdrop-filter: blur(8px);
+    }
+    .row-scroll:hover .row-arrow { opacity: 0.95; }
+    .row-arrow:hover {
+      background: rgba(240,192,96,0.18);
+      transform: translateY(-50%) scale(1.08);
+    }
+    .row-arrow.left { left: -6px; }
+    .row-arrow.right { right: -6px; }
+    .row-arrow:disabled { opacity: 0 !important; pointer-events: none; }
+    /* Fade hints on the edges */
+    .row-scroll::before, .row-scroll::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 60px;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .row-scroll::before {
+      left: 0;
+      background: linear-gradient(to right, var(--deep), transparent);
+    }
+    .row-scroll::after {
+      right: 0;
+      background: linear-gradient(to left, var(--deep), transparent);
     }
 
     .dest-card {
@@ -353,7 +691,7 @@
     /* Photo on top of card */
     .card-photo {
       width: 100%;
-      height: 170px;
+      height: 200px;
       object-fit: cover;
       object-position: center center;
       display: block;
@@ -362,7 +700,7 @@
 
     .card-photo-wrap {
       position: relative;
-      height: 170px;
+      height: 200px;
       overflow: hidden;
       background: #0d1a2d;
     }
@@ -435,13 +773,14 @@
 
     .intl-star {
       position: absolute;
-      top: 0.6rem;
-      right: 0.7rem;
+      top: 0.7rem;
+      left: 0.7rem;
       font-size: 0.85rem;
-      z-index: 2;
-      background: rgba(0,0,0,0.45);
+      z-index: 3;
+      background: rgba(0,0,0,0.5);
       border-radius: 999px;
-      padding: 0.15rem 0.35rem;
+      padding: 0.2rem 0.45rem;
+      backdrop-filter: blur(6px);
     }
 
     /* ─── PRETTY HOVER OVERLAY ─── */
@@ -672,13 +1011,160 @@
     }
 
     .family-photo-ring {
-      width: 160px;
-      height: 160px;
+      width: 170px;
+      height: 170px;
       border-radius: 50%;
       padding: 4px;
-      background: rgba(240,192,96,0.35);
-      margin-bottom: 1rem;
+      background: linear-gradient(135deg, rgba(240,192,96,0.6), rgba(78,205,196,0.35), rgba(232,115,74,0.5));
+      margin-bottom: 1.2rem;
       flex-shrink: 0;
+      position: relative;
+      transition: transform 0.5s cubic-bezier(0.2,0.8,0.2,1), box-shadow 0.5s;
+      animation: float-gentle 6s ease-in-out infinite;
+    }
+    /* Soft gold halo behind the photo (static, no animation) */
+    .family-photo-ring::after {
+      content: '';
+      position: absolute;
+      inset: -22px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(240,192,96,0.22), transparent 65%);
+      filter: blur(14px);
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0.7;
+      transition: opacity 0.4s, transform 0.4s;
+    }
+    /* Stagger floating so each explorer feels alive */
+    .family-card:nth-child(1) .family-photo-ring { animation-delay: 0s; }
+    .family-card:nth-child(2) .family-photo-ring { animation-delay: -1.5s; }
+    .family-card:nth-child(3) .family-photo-ring { animation-delay: -3s; }
+    .family-card:nth-child(4) .family-photo-ring { animation-delay: -4.5s; }
+
+    @keyframes float-gentle {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+
+    /* Hover: lift + glow stronger + photo bumps slightly */
+    .family-photo-ring:hover {
+      transform: translateY(-14px) scale(1.04);
+      box-shadow: 0 18px 50px rgba(240,192,96,0.35), 0 0 40px rgba(78,205,196,0.18);
+      animation-play-state: paused;
+    }
+    .family-photo-ring:hover::after {
+      opacity: 1;
+      transform: scale(1.15);
+    }
+    /* Tiny stamp/seal label at the bottom edge of the photo */
+    .family-photo-ring .photo-stamp {
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, var(--gold), var(--accent));
+      color: #1a1a1a;
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-weight: 700;
+      border: 2px solid var(--deep);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    /* ─── GLOBE PINPOINTS ─── */
+    .globe-pin {
+      position: relative;
+      width: 19px;
+      height: 24px;
+      margin: -24px 0 0 -9px;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .globe-pin .pin-body {
+      width: 17px;
+      height: 17px;
+      border-radius: 50% 50% 50% 0;
+      background: radial-gradient(circle at 30% 30%, var(--pin-light), var(--pin-dark));
+      transform: rotate(-45deg);
+      position: absolute;
+      top: 0;
+      left: 1px;
+      border: 1.2px solid rgba(255,255,255,0.7);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+      transition: transform 0.25s;
+    }
+    .globe-pin .pin-body::after {
+      content: '';
+      position: absolute;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.95);
+      top: 5px; left: 5px;
+    }
+    .globe-pin:hover .pin-body {
+      transform: rotate(-45deg) scale(1.4);
+    }
+    .globe-pin.home {
+      width: 24px; height: 30px;
+      margin: -30px 0 0 -12px;
+    }
+    .globe-pin.home .pin-body {
+      width: 22px; height: 22px;
+      top: 0; left: 1px;
+    }
+    .globe-pin.home .pin-body::after { display: none; }
+    .pin-home-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(45deg);
+      font-size: 11px;
+      line-height: 1;
+    }
+    /* Pop-up label */
+    .globe-pin .pin-popup {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      background: #1a2340;
+      border: 1px solid rgba(240,192,96,0.4);
+      border-radius: 10px;
+      padding: 0.55rem 0.85rem;
+      min-width: 170px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      font-family: 'Inter', sans-serif;
+      color: #e2e8f0;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+      z-index: 100;
+    }
+    .globe-pin:hover .pin-popup {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .pin-popup .pp-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      color: var(--gold);
+      margin-bottom: 0.15rem;
+    }
+    .pin-popup .pp-visits {
+      font-size: 0.75rem;
+      color: var(--teal);
+      font-weight: 600;
+    }
+    .pin-popup .pp-note {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-top: 0.2rem;
     }
 
     .family-photo-inner {
@@ -765,8 +1251,8 @@
     <span class="stat-label">Years Together</span>
   </div>
   <div class="stat-item">
-    <span class="stat-num" data-target="100">0</span>
-    <span class="stat-label">+ Trips Taken</span>
+    <span class="stat-num" id="trips-stat" data-target="0">0</span>
+    <span class="stat-label">Trips Taken</span>
   </div>
 </div>
 
@@ -825,32 +1311,44 @@
   </div>
 </div>
 
-<!-- ═══ MAP ═══ -->
-<div class="section">
+<!-- ═══ FEATURED JOURNEYS (Coverflow) ═══ -->
+<div class="section featured-section reveal">
   <div class="section-header">
-    <p class="section-tag">📍 Interactive Map</p>
+    <p class="section-tag">⭐ Featured Journeys</p>
+    <h2 class="section-title">Stories We'll <em>Never Forget</em></h2>
+  </div>
+  <div class="swiper featured-swiper" id="featured-swiper">
+    <div class="swiper-wrapper" id="featured-slides"></div>
+    <div class="swiper-pagination"></div>
+    <div class="swiper-button-prev"></div>
+    <div class="swiper-button-next"></div>
+  </div>
+</div>
+
+<!-- ═══ 3D GLOBE ═══ -->
+<div class="section reveal">
+  <div class="section-header">
+    <p class="section-tag">🌍 The Family Globe</p>
     <h2 class="section-title">Every Place We've <em>Explored</em></h2>
   </div>
-  <div id="map"></div>
+  <div class="globe-wrap">
+    <div id="globe"></div>
+    <div class="globe-zoom">
+      <button id="zoom-in" aria-label="Zoom in">+</button>
+      <button id="zoom-out" aria-label="Zoom out">−</button>
+    </div>
+  </div>
   <div class="map-legend">
     <div class="legend-item">
-      <div class="legend-dot" style="background:linear-gradient(135deg,#f0c060,#e8734a)"></div>
+      <div class="legend-dot" style="background:linear-gradient(135deg,#ffd479,#c97e2a)"></div>
       <span>Home — Kolkata</span>
     </div>
     <div class="legend-item">
-      <div class="legend-dot" style="background:linear-gradient(135deg,#4ecdc4,#2a9d8f)"></div>
-      <span>6+ visits</span>
+      <div class="legend-dot" style="background:linear-gradient(135deg,#7fe5dd,#1e7d75)"></div>
+      <span>Domestic 🇮🇳</span>
     </div>
     <div class="legend-item">
-      <div class="legend-dot" style="background:linear-gradient(135deg,#e8734a,#c0522a)"></div>
-      <span>3–5 visits</span>
-    </div>
-    <div class="legend-item">
-      <div class="legend-dot" style="background:linear-gradient(135deg,#667eea,#4a5fd4)"></div>
-      <span>1–2 visits</span>
-    </div>
-    <div class="legend-item">
-      <div class="legend-dot" style="background:linear-gradient(135deg,#ff6b9d,#c0396b)"></div>
+      <div class="legend-dot" style="background:linear-gradient(135deg,#ff8ab8,#a02858)"></div>
       <span>International ✈️</span>
     </div>
   </div>
@@ -872,8 +1370,7 @@
 
   <div class="sub-filter-bar" id="sub-filter-bar">
     <span class="sub-filter-label">Within India:</span>
-    <button class="sub-filter-btn active" data-subfilter="india-all">All</button>
-    <button class="sub-filter-btn" data-subfilter="cities">Cities 🏙️</button>
+    <button class="sub-filter-btn active" data-subfilter="cities">Cities 🏙️</button>
     <button class="sub-filter-btn" data-subfilter="states">States 🗺️</button>
   </div>
 
@@ -887,7 +1384,15 @@
   <div style="margin-top:0.5rem; font-size:0.75rem">25 years · 71 destinations · countless memories</div>
 </footer>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- 3D globe (Three.js bundled inside globe.gl) -->
+<script src="https://cdn.jsdelivr.net/npm/globe.gl@2.27.4/dist/globe.gl.min.js"></script>
+<!-- Atropos parallax cards -->
+<script src="https://cdn.jsdelivr.net/npm/atropos@2.0.2/atropos.min.js"></script>
+<!-- Swiper coverflow -->
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<!-- GSAP + ScrollTrigger for elegant reveals -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script>
 // ═══ DATA ═══
 // img: Wikipedia Special:Redirect endpoint — real landmark photos, no hotlink issues
@@ -928,7 +1433,7 @@ const places = [
   { id:31, name:"Ooty",              lat:11.4102,  lng:76.6950,   visits:1,   note:"Queen of the Nilgiris",              intl:false, type:"once", img:W("Ooty_lake.jpg") },
   { id:32, name:"Haridwar",          lat:29.9457,  lng:78.1642,   visits:1,   note:"Gateway to the Gods on the Ganga",   intl:false, type:"once", img:W("Har_ki_Pauri_-_Haridwar.JPG") },
   { id:33, name:"Bhutan",            lat:27.4728,  lng:89.6390,   visits:1,   note:"Happiest kingdom on earth",          intl:true,  type:"intl", img:W("Paro_Taktsang%2C_Bhutan_%28edited%29.jpg") },
-  { id:34, name:"Ladakh",            lat:34.1526,  lng:77.5771,   visits:1,   note:"Roof of the world",                  intl:false, type:"once", img:W("Leh_City_seen_from_Shanti_Stupa.JPG") },
+  { id:34, name:"Ladakh",            lat:34.1526,  lng:77.5771,   visits:1,   note:"Roof of the world",                  intl:false, type:"once", img:W("Karzok_Tso_Moriri_%28cropped%29_02.jpg") },
   { id:35, name:"Japan",             lat:35.6762,  lng:139.6503,  visits:1,   note:"Land of the rising sun",             intl:true,  type:"intl", img:W("Torii_path_with_lantern_at_Fushimi_Inari_Taisha_Shrine%2C_Kyoto%2C_Japan.jpg"), cities:["Tokyo","Osaka","Kyoto","Nara","Suzuka"] },
   { id:36, name:"Maldives",          lat:3.2028,   lng:73.2207,   visits:1,   note:"Ocean paradise",                     intl:true,  type:"intl", img:U("1514282401047-d79a71a590e8") },
   { id:37, name:"Himachal Pradesh",  lat:31.1048,  lng:77.1734,   visits:2,   note:"Mountains, valleys & pine forests",  intl:false, type:"few",  img:W("Solang_Valley_%2CManali%2C_Himachal_Pardes%2C_India.JPG"), cities:["Manali"] },
@@ -952,7 +1457,7 @@ const places = [
   { id:55, name:"Rann of Kutch",     lat:23.7337,  lng:69.8597,   visits:1,   note:"The Great White Desert",              intl:false, type:"once", img:W("Rann_of_Kutch_-_White_Desert_2.jpg") },
   { id:56, name:"Port Blair",        lat:11.6234,  lng:92.7265,   visits:1,   note:"Capital of the Andaman Islands",      intl:false, type:"once", img:W("Cellular_Jail_-_Port_Blair.jpg") },
   { id:57, name:"Havelock Island",   lat:12.0167,  lng:92.9700,   visits:1,   note:"Radhanagar's turquoise shores",        intl:false, type:"once", img:W("Radha_Nagar_beach%2C_Havelock_Island%2C_Andamn%2C_India-_Sun_set_view.jpg") },
-  { id:58, name:"Leh",               lat:34.1526,  lng:77.5771,   visits:1,   note:"High-altitude capital of Ladakh",     intl:false, type:"once", img:W("Indus_Valley_near_Leh.jpg") },
+  { id:58, name:"Leh",               lat:34.1526,  lng:77.5771,   visits:1,   note:"High-altitude capital of Ladakh",     intl:false, type:"once", img:W("Leh_Palace_and_Jama_Masjid_minarets.jpg") },
   { id:59, name:"Uttar Pradesh",     lat:26.8467,  lng:80.9462,   visits:1,   note:"Land of the Taj & the Ganga",         intl:false, type:"once", img:W("Taj_Mahal_in_March_2004.jpg"), cities:["Agra"] },
   { id:60, name:"Maharashtra",       lat:19.7515,  lng:75.7139,   visits:2,   note:"From Mumbai's coast to Sahyadri hills", intl:false, type:"few",  img:W("Mumbai_03-2016_30_Gateway_of_India.jpg"), cities:["Mumbai"] },
   { id:61, name:"Telangana",         lat:17.3850,  lng:78.4867,   visits:1,   note:"Charminar, biryani & bazaars",        intl:false, type:"once", img:W("Charminar_Hyderabad_1.jpg"), cities:["Hyderabad"] },
@@ -964,7 +1469,7 @@ const places = [
   { id:67, name:"Nainital",          lat:29.3919,  lng:79.4542,   visits:1,   note:"Emerald lake in the Kumaon hills",    intl:false, type:"once", img:W("Nainital_lake_in_the_morning.jpg") },
   { id:68, name:"Russia",            lat:55.7558,  lng:37.6173,   visits:1,   note:"Red Square, palaces & ballet",        intl:true,  type:"intl", img:W("Moscow_July_2011-7a.jpg"), cities:["Moscow","St Petersburg"] },
   { id:69, name:"USA",               lat:40.7128,  lng:-74.0060,  visits:1,   note:"Coast to coast across the States",    intl:true,  type:"intl", img:W("Lower_Manhattan_skyline_-_June_2017.jpg"), cities:["New York","New Haven","Boston","Las Vegas","Miami","Orlando"] },
-  { id:70, name:"Kota",              lat:25.2138,  lng:75.8648,   visits:1,   note:"Chambal riverside & Garadia gorge",   intl:false, type:"once", img:W("Garadia_Mahadev_Temple%2C_Kota.jpg") },
+  { id:70, name:"Kota",              lat:25.2138,  lng:75.8648,   visits:1,   note:"Chambal riverside & Garadia gorge",   intl:false, type:"once", img:W("Chambal-river-gorge.jpg") },
   { id:71, name:"Udaipur",           lat:24.5854,  lng:73.7125,   visits:1,   note:"City of lakes & palaces",             intl:false, type:"once", img:W("Udaipur-Stadtpalast-42-vom_Picholasee-2018-gje.jpg") },
 ];
 
@@ -1003,6 +1508,12 @@ drawStars();
 window.addEventListener('resize', initStars);
 
 // ═══ STAT COUNTERS ═══
+// Exact trips = sum of every recorded visit, excluding the home base count
+const tripsTotal = places
+  .filter(p => p.type !== 'home')
+  .reduce((sum, p) => sum + p.visits, 0);
+document.getElementById('trips-stat').dataset.target = tripsTotal;
+
 const statEls = document.querySelectorAll('.stat-num[data-target]');
 const obs = new IntersectionObserver(entries => {
   entries.forEach(e => {
@@ -1022,56 +1533,116 @@ const obs = new IntersectionObserver(entries => {
 }, { threshold: 0.5 });
 statEls.forEach(el => obs.observe(el));
 
-// ═══ MAP ═══
-const map = L.map('map', {
-  center: [22, 82],
-  zoom: 4,
-  minZoom: 2,
-  zoomControl: true,
-});
+// ═══ 3D GLOBE ═══
+const home = places.find(p => p.type === 'home');
 
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-  attribution: '© OpenStreetMap © CARTO',
-  subdomains: 'abcd',
-  maxZoom: 19,
-}).addTo(map);
-
-function pinSize(visits) {
-  if (visits >= 10) return 38;
-  if (visits >= 5)  return 32;
-  if (visits >= 3)  return 27;
-  return 22;
+function pointColor(p) {
+  if (p.type === 'home') return '#f0c060';
+  if (p.intl) return '#ff6b9d';
+  if (p.visits >= 6) return '#4ecdc4';
+  if (p.visits >= 3) return '#e8734a';
+  return '#667eea';
 }
 
-function pinClass(p) {
-  if (p.type === 'home') return 'pin-home';
-  if (p.intl) return 'pin-intl';
-  if (p.visits >= 6) return 'pin-many';
-  if (p.visits >= 3) return 'pin-few';
-  return 'pin-once';
-}
+// ═══ EXPAND STATES/COUNTRIES INTO THEIR CITIES FOR THE GLOBE ═══
+// Coordinates for cities mentioned in hover chips but NOT already standalone places
+const CITY_COORDS = {
+  "Tokyo":[35.6762,139.6503], "Osaka":[34.6937,135.5023], "Kyoto":[35.0116,135.7681],
+  "Nara":[34.6851,135.8048], "Suzuka":[34.8821,136.5839],
+  "Moscow":[55.7558,37.6173], "St Petersburg":[59.9311,30.3609],
+  "New York":[40.7128,-74.0060], "New Haven":[41.3083,-72.9279], "Boston":[42.3601,-71.0589],
+  "Las Vegas":[36.1716,-115.1391], "Miami":[25.7617,-80.1918], "Orlando":[28.5384,-81.3789],
+  "Bangkok":[13.7563,100.5018], "Pattaya":[12.9236,100.8825], "Phuket":[7.8804,98.3923], "Krabi":[8.0863,98.9063],
+  "Bali":[-8.3405,115.0920],
+  "Sundarban Forest":[21.9497,88.8867],
+};
+const NAMED_PLACES = new Set(places.map(p => p.name));
 
+// Build globe points: if a state/country has a cities[] list, replace it with city pins
+const globePlaces = [];
 places.forEach(p => {
-  const size = pinSize(p.visits);
-  const cls  = pinClass(p);
-  const icon = L.divIcon({
-    className: '',
-    html: `<div class="custom-pin ${cls}" style="width:${size}px;height:${size}px;font-size:${size*0.32}px">${p.type === 'home' ? '🏠' : p.visits}</div>`,
-    iconSize: [size, size],
-    iconAnchor: [size/2, size/2],
-    popupAnchor: [0, -size/2 - 4],
-  });
-
-  const marker = L.marker([p.lat, p.lng], { icon }).addTo(map);
-  marker.bindPopup(`
-    <div class="popup-inner">
-      <h3>${p.name}</h3>
-      <div class="pop-visits"><strong>${p.type === 'home' ? '🏠 Home base' : p.visits + (p.visits === 1 ? ' visit' : ' visits')}</strong></div>
-      <div class="pop-visits" style="margin-top:0.25rem;font-style:italic">${p.note}</div>
-      ${p.intl ? '<span class="pop-badge">✈️ International</span>' : ''}
-    </div>
-  `, { maxWidth: 220 });
+  if (p.cities && p.cities.length) {
+    p.cities.forEach(cityName => {
+      if (NAMED_PLACES.has(cityName)) return;     // already shown via its own entry
+      const coords = CITY_COORDS[cityName];
+      if (!coords) return;
+      globePlaces.push({
+        name: cityName,
+        lat: coords[0], lng: coords[1],
+        visits: 1,
+        intl: p.intl,
+        type: 'city-child',
+        note: `Part of our ${p.name} trip`,
+      });
+    });
+    // Skip the parent state/country pin itself
+    return;
+  }
+  globePlaces.push(p);
 });
+
+function pinPalette(p) {
+  if (p.type === 'home') return ['#ffd479', '#c97e2a'];  // Home
+  if (p.intl)            return ['#ff8ab8', '#a02858'];  // International
+  return ['#7fe5dd', '#1e7d75'];                          // Domestic
+}
+
+function makePin(p) {
+  const [light, dark] = pinPalette(p);
+  const el = document.createElement('div');
+  el.className = `globe-pin ${p.type === 'home' ? 'home' : ''}`;
+  el.style.setProperty('--pin-light', light);
+  el.style.setProperty('--pin-dark', dark);
+  el.innerHTML = `
+    <div class="pin-body">${p.type === 'home' ? '<span class="pin-home-icon">🏠</span>' : ''}</div>
+    <div class="pin-popup">
+      <div class="pp-name">${p.type === 'home' ? '🏠 ' : ''}${p.name}</div>
+      <div class="pp-note">${p.note || ''}</div>
+    </div>`;
+  return el;
+}
+
+const globe = Globe()
+  (document.getElementById('globe'))
+  .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-night.jpg')
+  .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
+  .backgroundColor('rgba(0,0,0,0)')
+  .atmosphereColor('#f0c060')
+  .atmosphereAltitude(0.18)
+  .htmlElementsData(globePlaces)
+  .htmlLat('lat').htmlLng('lng')
+  .htmlAltitude(0.005)
+  .htmlElement(makePin)
+  ;
+
+// Initial pose + slow auto-rotate
+globe.pointOfView({ lat: 22, lng: 82, altitude: 2.2 }, 0);
+const controls = globe.controls();
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.4;
+controls.enableZoom = true;
+
+// Stop rotation on user interaction
+document.getElementById('globe').addEventListener('pointerdown', () => { controls.autoRotate = false; });
+
+// Resize handling
+function resizeGlobe() {
+  const el = document.getElementById('globe');
+  globe.width(el.clientWidth).height(el.clientHeight);
+}
+window.addEventListener('resize', resizeGlobe);
+resizeGlobe();
+
+// Zoom +/- buttons
+const MIN_ALT = 0.55, MAX_ALT = 4;
+function zoomGlobe(factor) {
+  const pov = globe.pointOfView();
+  const newAlt = Math.min(MAX_ALT, Math.max(MIN_ALT, pov.altitude * factor));
+  controls.autoRotate = false;
+  globe.pointOfView({ lat: pov.lat, lng: pov.lng, altitude: newAlt }, 400);
+}
+document.getElementById('zoom-in').addEventListener('click', () => zoomGlobe(0.7));
+document.getElementById('zoom-out').addEventListener('click', () => zoomGlobe(1.4));
 
 // ═══ CITY / STATE / COUNTRY CLASSIFICATION ═══
 const STATES = new Set([
@@ -1122,7 +1693,7 @@ function stateVisits(stateName) {
 // ═══ CARDS ═══
 const grid = document.getElementById('cards-grid');
 let activeFilter = 'all';
-let indiaSubFilter = 'india-all';
+let indiaSubFilter = 'cities';
 
 // Sort: home first; alphabetically for India view, otherwise by visits descending
 function sortPlaces(arr, filter) {
@@ -1133,6 +1704,70 @@ function sortPlaces(arr, filter) {
     if (alphabetical) return a.name.localeCompare(b.name);
     return b.visits - a.visits;
   });
+}
+
+// Build one .dest-card element for a place
+function buildCard(p, i) {
+  const isState = kindOf(p) === 'state';
+  const displayVisits = isState ? Math.max(p.visits, stateVisits(p.name)) : p.visits;
+  const dots = Math.min(displayVisits, 10);
+  const accentColor = p.type === 'home' ? '#f0c060' : p.intl ? '#ff6b9d' : displayVisits >= 6 ? '#4ecdc4' : displayVisits >= 3 ? '#e8734a' : '#667eea';
+  const dotHtml = Array.from({length: dots}, () =>
+    `<div class="dot active" style="background:${accentColor}"></div>`
+  ).join('');
+
+  const cardClass = p.type === 'home' ? 'home' : p.intl ? 'intl' : p.visits >= 6 ? 'many' : p.visits >= 3 ? 'few' : 'once';
+  const imgSrc = p.img;
+  const card = document.createElement('div');
+  card.className = `dest-card atropos ${cardClass}`;
+  card.dataset.lat = p.lat; card.dataset.lng = p.lng; card.dataset.home = p.type === 'home';
+
+  const hoverHtml = p.cities && p.cities.length ? `
+    <div class="card-hover" data-atropos-offset="0">
+      <div class="hover-eyebrow">Explored</div>
+      <div class="hover-title" data-atropos-offset="8">${p.name}</div>
+      <div class="hover-cities" data-atropos-offset="6">
+        ${p.cities.map(c => `<span class="hover-chip">${c}</span>`).join('')}
+      </div>
+    </div>` : '';
+
+  card.innerHTML = `
+    <div class="atropos-scale">
+      <div class="atropos-rotate">
+        <div class="atropos-inner">
+          <div class="card-photo-wrap" data-atropos-offset="-4">
+            <img class="card-photo" src="${imgSrc}" alt="${p.name}"
+                 style="opacity:0;transition:opacity 0.5s"
+                 onload="this.style.opacity='1'"
+                 onerror="this.src='https://picsum.photos/seed/${p.id}/400/200';this.onerror=null"/>
+            <div class="card-photo-fade"></div>
+            ${p.intl ? '<span class="intl-star" data-atropos-offset="8">✈️</span>' : ''}
+            <span class="visit-badge ${p.type==='home'?'home':''}" data-atropos-offset="9">
+              ${p.type==='home' ? '🏠 Home' : displayVisits + (displayVisits===1?' visit':' visits')}
+            </span>
+          </div>
+          <div class="card-body">
+            <div class="card-name" data-atropos-offset="5">${p.name}</div>
+            <div class="card-visits" data-atropos-offset="3">
+              <div class="visits-dots">${dotHtml}</div>
+            </div>
+            <div class="card-visit-text" data-atropos-offset="2" style="margin-top:0.4rem;font-size:0.75rem;color:var(--muted)">${p.note}</div>
+          </div>
+          ${hoverHtml}
+        </div>
+      </div>
+    </div>
+  `;
+
+  card.addEventListener('click', () => {
+    const lat = +card.dataset.lat, lng = +card.dataset.lng;
+    const home = card.dataset.home === 'true';
+    controls.autoRotate = false;
+    globe.pointOfView({ lat, lng, altitude: home ? 1.2 : 1.4 }, 1600);
+    document.getElementById('globe').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  return card;
 }
 
 function renderCards(filter) {
@@ -1154,63 +1789,24 @@ function renderCards(filter) {
 
   grid.innerHTML = '';
   filtered.forEach((p, i) => {
-    const isState = kindOf(p) === 'state';
-    const displayVisits = isState ? Math.max(p.visits, stateVisits(p.name)) : p.visits;
-    const dots = Math.min(displayVisits, 10);
-    const accentColor = p.type === 'home' ? '#f0c060' : p.intl ? '#ff6b9d' : displayVisits >= 6 ? '#4ecdc4' : displayVisits >= 3 ? '#e8734a' : '#667eea';
-    const dotHtml = Array.from({length: dots}, (_, d) =>
-      `<div class="dot active" style="background:${accentColor}"></div>`
-    ).join('');
-
-    const cardClass = p.type === 'home' ? 'home' : p.intl ? 'intl' : p.visits >= 6 ? 'many' : p.visits >= 3 ? 'few' : 'once';
-    const imgSrc = p.img;
-
-    const card = document.createElement('div');
-    card.className = `dest-card ${cardClass}`;
-    const hoverHtml = p.cities && p.cities.length ? `
-      <div class="card-hover">
-        <div class="hover-eyebrow">Explored</div>
-        <div class="hover-title">${p.name}</div>
-        <div class="hover-cities">
-          ${p.cities.map(c => `<span class="hover-chip">${c}</span>`).join('')}
-        </div>
-      </div>` : '';
-
-    card.innerHTML = `
-      <div class="card-photo-wrap">
-        <img class="card-photo" id="img-${p.id}" src="${imgSrc}" alt="${p.name}"
-             style="opacity:0;transition:opacity 0.5s"
-             onload="this.style.opacity='1'"
-             onerror="this.src='https://picsum.photos/seed/${p.id}/400/200';this.onerror=null"/>
-        <div class="card-photo-fade"></div>
-        ${p.intl ? '<span class="intl-star">✈️</span>' : ''}
-      </div>
-      <div class="card-body">
-        <div class="card-number">#${String(i+1).padStart(2,'0')}</div>
-        <div class="card-name">${p.name}</div>
-        <div class="card-visits">
-          <div class="visits-dots">${dotHtml}</div>
-        </div>
-        <div class="card-visit-text" style="margin-top:0.4rem;font-size:0.75rem;color:var(--muted)">${p.note}</div>
-      </div>
-      ${hoverHtml}
-    `;
+    const card = buildCard(p, i);
     card.style.opacity = '0';
     card.style.transform = 'translateY(16px)';
-    card.style.transition = `opacity 0.4s ${i*0.04}s, transform 0.4s ${i*0.04}s`;
+    card.style.transition = `opacity 0.4s ${i*0.03}s, transform 0.4s ${i*0.03}s`;
     grid.appendChild(card);
-
-    // Fly map to location on click
-    card.addEventListener('click', () => {
-      map.flyTo([p.lat, p.lng], p.type === 'home' ? 10 : 6, { duration: 1.5 });
-      document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-
     requestAnimationFrame(() => {
       card.style.opacity = '1';
       card.style.transform = 'translateY(0)';
     });
   });
+
+  if (window.Atropos) {
+    document.querySelectorAll('.dest-card.atropos').forEach(el => {
+      if (el._atroposInit) return;
+      Atropos({ el, activeOffset: 25, shadow: true, shadowOffset: 40, highlight: false });
+      el._atroposInit = true;
+    });
+  }
 }
 
 renderCards('india');
@@ -1223,7 +1819,7 @@ document.querySelectorAll('.filter-btn').forEach(btn => {
     btn.classList.add('active');
     const f = btn.dataset.filter;
     subBar.style.display = (f === 'india') ? 'flex' : 'none';
-    if (f !== 'india') indiaSubFilter = 'india-all';
+    if (f !== 'india') indiaSubFilter = 'cities';
     renderCards(f);
   });
 });
@@ -1236,6 +1832,82 @@ document.querySelectorAll('.sub-filter-btn').forEach(btn => {
     renderCards('india');
   });
 });
+
+// ═══ FEATURED JOURNEYS — SWIPER COVERFLOW ═══
+const featured = [...places]
+  .filter(p => p.type !== 'home')
+  .sort((a,b) => b.visits - a.visits || (a.intl === b.intl ? 0 : a.intl ? -1 : 1))
+  .slice(0, 10);
+
+const slidesEl = document.getElementById('featured-slides');
+// Bigger image for the coverflow — bump Wikipedia &width=480 → 1200, Unsplash w=480 → 1000
+const hiRes = url => url
+  .replace(/&width=480/, '&width=1200')
+  .replace(/[?&]w=480/, m => m.replace('480','1000'));
+
+slidesEl.innerHTML = featured.map(p => `
+  <div class="swiper-slide" data-lat="${p.lat}" data-lng="${p.lng}">
+    <img src="${hiRes(p.img)}" alt="${p.name}" loading="lazy"
+         onerror="this.src='https://picsum.photos/seed/${p.id}/800/1000';this.onerror=null"/>
+    <div class="feat-overlay">
+      <div class="feat-eyebrow">${p.intl ? '✈️ International' : p.visits >= 5 ? '★ Favourite' : '📍 Explored'}</div>
+      <div class="feat-title">${p.name}</div>
+      <div class="feat-note">${p.note}</div>
+    </div>
+  </div>
+`).join('');
+
+const featSwiper = new Swiper('#featured-swiper', {
+  effect: 'coverflow',
+  grabCursor: true,
+  centeredSlides: true,
+  slidesPerView: 'auto',
+  loop: true,
+  speed: 700,
+  coverflowEffect: {
+    rotate: 35,
+    stretch: 0,
+    depth: 220,
+    modifier: 1,
+    slideShadows: true,
+  },
+  autoplay: { delay: 3800, disableOnInteraction: false },
+  pagination: { el: '.swiper-pagination', clickable: true },
+  navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+});
+
+// Click a slide → fly the globe there
+slidesEl.addEventListener('click', e => {
+  const slide = e.target.closest('.swiper-slide');
+  if (!slide) return;
+  const lat = +slide.dataset.lat, lng = +slide.dataset.lng;
+  controls.autoRotate = false;
+  globe.pointOfView({ lat, lng, altitude: 1.4 }, 1600);
+  document.getElementById('globe').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+
+// ═══ GSAP SCROLL REVEALS ═══
+if (window.gsap && window.ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.utils.toArray('.reveal').forEach(el => {
+    gsap.to(el, {
+      opacity: 1,
+      y: 0,
+      duration: 1,
+      ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+    });
+  });
+  gsap.utils.toArray('.section-header').forEach(el => {
+    gsap.from(el, {
+      opacity: 0,
+      y: 30,
+      duration: 0.9,
+      ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+    });
+  });
+}
 </script>
 </body>
 </html>
